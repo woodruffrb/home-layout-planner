@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Home Layout Planner</title>
+<style>
+:root{
+  --bg:#EDF0EF; --panel:#F7F9F8; --sheet:#FFFFFF; --line:#D3DAD8; --line-2:#E4E9E8;
+  --ink:#131A1D; --ink-2:#5D6B70; --ink-3:#86959A;
+  --wall:#2C3538; --open:#DE8B1B; --fix:#5389B4; --stair:#A98F62; --garage:#A7B0AE;
+  --accent:#00A99A; --accent-soft:#D6F1ED; --on-accent:#FFFFFF; --danger:#C4462F; --grid:#DFE5E3;
+  --shadow:0 1px 2px rgba(19,26,29,.06), 0 8px 24px rgba(19,26,29,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1315; --panel:#151C1F; --sheet:#1A2225; --line:#2B3639; --line-2:#222B2E;
+    --ink:#E3EAE8; --ink-2:#93A3A7; --ink-3:#6D7C80;
+    --wall:#9DADB2; --open:#F0A63A; --fix:#71A7D2; --stair:#C2AA7C; --garage:#576264;
+    --accent:#2FD1BF; --accent-soft:#123333; --on-accent:#06231F; --danger:#E4735C; --grid:#212C2F;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1315; --panel:#151C1F; --sheet:#1A2225; --line:#2B3639; --line-2:#222B2E;
+  --ink:#E3EAE8; --ink-2:#93A3A7; --ink-3:#6D7C80;
+  --wall:#9DADB2; --open:#F0A63A; --fix:#71A7D2; --stair:#C2AA7C; --garage:#576264;
+  --accent:#2FD1BF; --accent-soft:#123333; --on-accent:#06231F; --danger:#E4735C; --grid:#212C2F;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.45 -apple-system,"Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums}
+
+/* ---------------------------------------------------------------- shell */
+.app{display:grid; grid-template-columns:300px 1fr; height:100vh}
+.rail{
+  background:var(--panel); border-right:1px solid var(--line);
+  overflow-y:auto; display:flex; flex-direction:column; gap:2px; padding-bottom:32px;
+}
+.brand{padding:16px 16px 12px; border-bottom:1px solid var(--line); position:sticky; top:0;
+  background:var(--panel); z-index:5}
+.brand h1{margin:0; font-size:15px; font-weight:650; letter-spacing:-.01em}
+.brand p{margin:3px 0 0; font-size:11.5px; color:var(--ink-2)}
+.grp{padding:14px 16px; border-bottom:1px solid var(--line-2); display:flex;
+  flex-direction:column; gap:9px}
+.grp>h2{margin:0; font-size:10px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink-3)}
+
+/* ------------------------------------------------------------- controls */
+.seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3px;
+  background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:3px}
+.seg button{
+  appearance:none; border:0; background:transparent; color:var(--ink-2);
+  font:inherit; font-size:12.5px; padding:6px 4px; border-radius:5px; cursor:pointer;
+}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); font-weight:600}
+.tools{display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+.tool{
+  display:flex; flex-direction:column; align-items:center; gap:5px; padding:9px 4px;
+  background:var(--bg); border:1px solid var(--line); border-radius:8px;
+  color:var(--ink-2); font-size:11px; cursor:pointer;
+}
+.tool svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.6}
+.tool[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft);
+  color:var(--accent); font-weight:600}
+label.chk{display:flex; align-items:center; gap:9px; font-size:12.5px; cursor:pointer;
+  color:var(--ink); user-select:none}
+label.chk input{accent-color:var(--accent); width:14px; height:14px; margin:0}
+.sw{width:11px; height:11px; border-radius:3px; flex:none}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.f{display:flex; flex-direction:column; gap:3px}
+.f>span{font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3)}
+input[type=text],input[type=number],select{
+  width:100%; background:var(--sheet); border:1px solid var(--line); color:var(--ink);
+  border-radius:6px; padding:6px 8px; font:inherit; font-size:12.5px;
+}
+input[type=number]{font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace}
+button.btn{
+  appearance:none; border:1px solid var(--line); background:var(--sheet); color:var(--ink);
+  font:inherit; font-size:12.5px; padding:7px 10px; border-radius:6px; cursor:pointer;
+}
+button.btn:hover{border-color:var(--accent); color:var(--accent)}
+button.btn.primary{background:var(--accent); border-color:var(--accent);
+  color:var(--on-accent); font-weight:600}
+button.btn.primary:hover{filter:brightness(1.08); color:var(--on-accent)}
+button.btn.warn:hover{border-color:var(--danger); color:var(--danger)}
+:where(button,input,select,a):focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px}
+.swatches{display:flex; gap:6px; flex-wrap:wrap}
+.swatches button{width:22px; height:22px; border-radius:5px; border:2px solid transparent;
+  cursor:pointer; padding:0}
+.swatches button[aria-pressed="true"]{border-color:var(--ink)}
+.hint{font-size:11.5px; color:var(--ink-2); margin:0}
+.kbd{font-family:ui-monospace,monospace; font-size:10.5px; background:var(--bg);
+  border:1px solid var(--line); border-radius:4px; padding:1px 4px; color:var(--ink-2)}
+.lib{display:flex; flex-direction:column; gap:4px; max-height:220px; overflow-y:auto}
+.lib button{display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  width:100%; text-align:left; background:transparent; border:0; border-radius:5px;
+  padding:5px 7px; color:var(--ink); font:inherit; font-size:12.5px; cursor:pointer}
+.lib button:hover{background:var(--accent-soft); color:var(--accent)}
+.lib button i{font-style:normal; font-size:11px; color:var(--ink-3);
+  font-family:ui-monospace,monospace}
+.lib button:hover i{color:var(--accent)}
+.warnbox{display:flex; gap:8px; align-items:flex-start; background:var(--accent-soft);
+  border-radius:6px; padding:8px 10px; font-size:11.5px; color:var(--ink)}
+.warnbox.bad{background:color-mix(in srgb,var(--danger) 14%,transparent);
+  color:var(--danger)}
+
+/* ---------------------------------------------------------------- stage */
+.stage{position:relative; overflow:hidden; background:var(--bg)}
+#plan{position:absolute; inset:0; width:100%; height:100%; display:block;
+  touch-action:none; cursor:default}
+#plan.draw{cursor:crosshair}
+#plan.grab{cursor:grabbing}
+.labels{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.lb{position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums}
+.lb.room{font-size:10.5px; font-weight:600; color:var(--ink-2); letter-spacing:.02em;
+  text-align:center; line-height:1.25}
+.lb.obj{font-size:10px; color:var(--ink); background:color-mix(in srgb,var(--sheet) 82%,transparent);
+  padding:1px 4px; border-radius:3px}
+.lb.sheet{font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3)}
+.hud{
+  position:absolute; right:16px; bottom:16px; display:flex; align-items:center; gap:14px;
+  background:var(--panel); border:1px solid var(--line); border-radius:9px;
+  padding:8px 12px; box-shadow:var(--shadow); font-size:11.5px; color:var(--ink-2);
+  font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hud .bar{display:flex; flex-direction:column; gap:3px; align-items:center}
+.hud .bar div{height:5px; border-left:1px solid var(--ink-2); border-right:1px solid var(--ink-2);
+  border-bottom:1px solid var(--ink-2)}
+.zoom{position:absolute; right:16px; top:16px; display:flex; gap:4px;
+  background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:4px;
+  box-shadow:var(--shadow)}
+.zoom button{width:30px; height:30px; border:0; background:transparent; color:var(--ink-2);
+  border-radius:6px; cursor:pointer; font:inherit; font-size:15px}
+.zoom button:hover{background:var(--bg); color:var(--accent)}
+.zoom button.wide{width:auto; padding:0 10px; font-size:12px}
+@media (prefers-reduced-motion:no-preference){
+  .tool,button.btn,.lib button{transition:border-color .12s,background .12s,color .12s}
+}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto}
+  .rail{grid-row:2; border-right:0; border-top:1px solid var(--line); max-height:46vh}
+  .stage{grid-row:1}
+}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+<aside class="rail">
+  <div class="brand">
+    <h1>Home Layout Planner</h1>
+    <p class="mono">Two floors &middot; 1 ft grid</p>
+  </div>
+
+  <div class="grp">
+    <h2>Floor</h2>
+    <div class="seg" id="segFloor">
+      <button data-mode="main" aria-pressed="false">Main</button>
+      <button data-mode="upper" aria-pressed="false">Upper</button>
+      <button data-mode="both" aria-pressed="true">Both</button>
+    </div>
+  </div>
+
+  <div class="grp">
+    <h2>Tool</h2>
+    <div class="tools" id="tools">
+      <button class="tool" data-tool="select" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 20z" stroke-linejoin="round"/></svg>
+        Select</button>
+      <button class="tool" data-tool="rect" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="1"/></svg>
+        Rectangle</button>
+      <button class="tool" data-tool="circle" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+        Circle</button>
+    </div>
+    <p class="hint">Drag on the plan to draw. Then set exact sizes below.</p>
+    <label class="chk"><input type="checkbox" id="snap" checked> Snap to 3 in</label>
+  </div>
+
+  <div class="grp">
+    <h2>Show</h2>
+    <label class="chk"><input type="checkbox" data-layer="walls" checked>
+      <i class="sw" style="background:var(--wall)"></i> Walls</label>
+    <label class="chk"><input type="checkbox" data-layer="openings" checked>
+      <i class="sw" style="background:var(--open)"></i> Doors &amp; windows</label>
+    <label class="chk"><input type="checkbox" data-layer="builtins" checked>
+      <i class="sw" style="background:var(--fix)"></i> Built-ins &amp; appliances</label>
+    <label class="chk"><input type="checkbox" data-layer="stairs" checked>
+      <i class="sw" style="background:var(--stair)"></i> Stairs</label>
+    <label class="chk"><input type="checkbox" data-layer="garage" checked>
+      <i class="sw" style="background:var(--garage)"></i> Garage (approximate)</label>
+    <label class="chk"><input type="checkbox" data-layer="rooms" checked>
+      <i class="sw" style="background:var(--ink-3)"></i> Room names</label>
+    <label class="chk"><input type="checkbox" data-layer="grid" checked>
+      <i class="sw" style="background:var(--grid)"></i> Grid</label>
+    <label class="chk"><input type="checkbox" data-layer="objlabels" checked>
+      <i class="sw" style="background:var(--accent)"></i> Furniture labels</label>
+    <label class="chk"><input type="checkbox" data-layer="collide" checked>
+      <i class="sw" style="background:var(--danger)"></i> Flag wall overlaps</label>
+  </div>
+
+  <div class="grp" id="propGrp">
+    <h2>Selected piece</h2>
+    <div id="noSel"><p class="hint">Nothing selected. Click a piece on the plan, or draw one.</p></div>
+    <div id="props" hidden>
+      <div class="f" style="margin-bottom:9px">
+        <span>Label</span><input type="text" id="pLabel" autocomplete="off">
+      </div>
+      <div class="row" style="margin-bottom:9px">
+        <label class="f"><span id="lblW">Width ft</span>
+          <input type="number" id="pW" step="0.25" min="0.25"></label>
+        <label class="f" id="fH"><span>Depth ft</span>
+          <input type="number" id="pH" step="0.25" min="0.25"></label>
+      </div>
+      <div class="row" style="margin-bottom:9px">
+        <label class="f"><span>Centre X ft</span><input type="number" id="pX" step="0.25"></label>
+        <label class="f"><span>Centre Y ft</span><input type="number" id="pY" step="0.25"></label>
+      </div>
+      <div class="row" style="margin-bottom:9px">
+        <label class="f" id="fRot"><span>Rotation &deg;</span>
+          <input type="number" id="pR" step="15"></label>
+        <label class="f"><span>Floor</span>
+          <select id="pFloor"><option value="main">Main</option>
+          <option value="upper">Upper</option></select></label>
+      </div>
+      <div class="f" style="margin-bottom:10px"><span>Colour</span>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div id="fitNote"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="dupBtn">Duplicate</button>
+        <button class="btn warn" id="delBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <h2>Add a piece</h2>
+    <div class="f"><span>Label</span><input type="text" id="nLabel" placeholder="Sectional" autocomplete="off"></div>
+    <div class="seg" id="segShape">
+      <button data-shape="rect" aria-pressed="true">Rectangle</button>
+      <button data-shape="circle" aria-pressed="false">Circle</button>
+    </div>
+    <div class="row">
+      <label class="f"><span id="nlW">Width in</span>
+        <input type="number" id="nW" value="84" step="1" min="1"></label>
+      <label class="f" id="nfH"><span>Depth in</span>
+        <input type="number" id="nH" value="38" step="1" min="1"></label>
+    </div>
+    <button class="btn primary" id="addBtn">Add to centre of view</button>
+  </div>
+
+  <div class="grp">
+    <h2>Library</h2>
+    <div class="lib" id="lib"></div>
+  </div>
+
+  <div class="grp">
+    <h2>Layout</h2>
+    <button class="btn primary" id="saveBtn">Save</button>
+    <button class="btn primary" id="shareBtn">Copy share link</button>
+    <p class="hint" id="saveState">Your changes save as you go.</p>
+    <input type="text" id="shareOut" readonly hidden>
+    <div class="row">
+      <button class="btn" id="exportBtn">Export file</button>
+      <button class="btn" id="importBtn">Import file</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="resetBtn">Reset furniture</button>
+      <button class="btn warn" id="clearBtn">Clear all</button>
+    </div>
+    <input type="file" id="fileIn" accept="application/json" hidden>
+    <p class="hint"><span class="kbd">Del</span> remove &middot;
+      <span class="kbd">R</span> rotate 15&deg; &middot;
+      <span class="kbd">Ctrl</span>+<span class="kbd">D</span> duplicate &middot;
+      arrows nudge &middot; scroll to zoom &middot; drag empty space to pan</p>
+  </div>
+</aside>
+
+<div class="stage" id="stage">
+  <svg id="plan"><g id="world" transform="scale(1,-1)"></g></svg>
+  <div class="labels" id="labels"></div>
+  <div class="zoom">
+    <button id="zOut" title="Zoom out">&minus;</button>
+    <button id="zIn" title="Zoom in">+</button>
+    <button id="zFit" class="wide" title="Fit to view">Fit</button>
+  </div>
+  <div class="hud">
+    <span id="hudPos">&mdash;</span>
+    <span class="bar"><span id="hudScaleTxt">10 ft</span><div id="hudScaleBar"></div></span>
+    <span id="hudZoom">100%</span>
+  </div>
+</div>
+</div>
+
+<script>
+const PLAN = {"levels":{"main":{"walls":[[0.0,1.053,0.366,35.652],[2.7,14.645,0.366,1.007],[3.341,-0.046,0.366,1.465],[6.087,14.6,0.366,5.995],[12.357,14.645,0.366,2.563],[12.357,19.634,0.412,3.249],[13.227,-0.046,0.366,1.831],[16.064,1.419,0.32,10.389],[16.979,45.446,0.366,0.87],[16.979,39.085,0.366,1.373],[17.895,22.059,0.366,1.007],[22.197,18.535,0.366,4.531],[23.753,13.593,0.366,1.556],[29.565,22.7,0.366,8.33],[29.886,36.384,0.412,3.112],[31.442,14.737,0.366,22.014],[0.092,45.95,10.16,0.366],[13.364,45.904,3.982,0.412],[16.979,39.085,6.545,0.366],[29.886,36.384,1.922,0.366],[29.565,30.618,2.243,0.412],[17.895,22.7,13.913,0.366],[0.0,20.366,3.066,0.32],[6.087,20.229,6.682,0.366],[17.895,18.581,9.519,0.229],[21.876,14.783,9.931,0.366],[0.0,14.645,3.616,0.32],[6.087,14.645,7.094,0.32],[18.993,6.728,0.915,0.275],[16.064,6.636,1.098,0.366],[13.227,1.51,3.204,0.275],[0.0,1.053,3.707,0.366],[3.341,-0.046,2.059,0.412],[11.533,-0.046,2.059,0.412],[-2.38,38.124,0.275,6.636]],"diagonals":[[[0.32,46.316],[-2.426,44.577],[-2.23,44.268],[0.516,46.007]],[[-2.426,39.039],[-0.0,36.338],[0.272,36.583],[-2.154,39.284]],[[13.181,14.645],[16.202,11.716],[16.457,11.978],[13.436,14.908]],[[24.119,11.35],[19.359,6.59],[19.618,6.332],[24.378,11.091]]],"openings":[[12.357,17.208,0.366,2.426],[16.979,40.458,0.366,4.989],[10.252,45.95,3.112,0.366],[3.066,20.366,3.021,0.32],[3.616,14.645,2.471,0.32],[17.162,6.728,1.831,0.275],[5.4,-0.046,6.133,0.412],[-2.38,39.268,0.275,4.668]],"diag_openings":[[[0.046,46.133],[-2.243,44.76],[-2.054,44.446],[0.234,45.819]],[[-2.243,38.902],[-0.092,36.613],[0.175,36.864],[-1.976,39.153]]],"rooms":[["Dining Room 19ft1 x 9ft5",-1.0,36.5,16.9,46.0],["Kitchen 12ft1 x 21ft4",0.3,20.7,12.4,36.5],["Living Room 18ft8 x 16ft1",12.4,23.1,29.6,39.1],["Office 15ft9 x 14ft4",0.3,0.4,16.1,14.7],["Foyer 11ft0 x 15ft9",16.4,7.0,23.7,22.7],["Half Bath 5ft11 x 5ft3",6.2,14.7,12.4,20.2],["Pantry",0.3,14.7,2.7,20.2],["Front Porch 13ft8 x 13ft4",16.4,1.4,30.1,14.7]],"builtins":[["Kitchen_Island_est",5.5,24.0,3.5,8.0],["Kitchen_CounterRun_est",0.4,21.0,2.1,11.0],["Kitchen_Fridge_est",0.4,33.0,2.8,3.0],["Entry_Bench_builtin",22.0,11.1,1.5,3.6],["Office_Builtin_Shelves",0.5,13.5,3.0,1.0],["LivRm_Builtin_Shelves",30.2,31.6,1.2,4.5]],"furniture":[["LR_Sofa_84x38",14.2,27.4,3.17,7.0],["LR_Loveseat_60x38",18.5,35.4,5.0,3.17],["LR_CoffeeTable_48x28",19.8,29.5,2.33,4.0],["LR_Armchair_34x36",25.4,24.2,2.83,3.0],["LR_SideTable_22",14.2,35.4,1.83,1.83],["LR_ToyStorage_48x20",24.8,37.2,4.0,1.67],["DR_Table_72x40",0.8,39.8,6.0,3.33],["DR_Chair_1",1.2,43.4,1.58,1.58],["DR_Chair_2",3.0,43.4,1.58,1.58],["DR_Chair_3",4.8,43.4,1.58,1.58],["DR_Chair_4",1.2,37.7,1.58,1.58],["DR_Chair_5",3.0,37.7,1.58,1.58],["DR_Chair_6",4.8,37.7,1.58,1.58],["KIT_Stool_1",9.3,25.0,1.33,1.33],["KIT_Stool_2",9.3,27.0,1.33,1.33],["KIT_Stool_3",9.3,29.0,1.33,1.33],["OFF_Desk_60x30",0.6,9.5,5.0,2.5],["OFF_Chair",2.4,8.0,2.17,2.17],["OFF_Recliner_1",11.5,2.8,3.0,3.17],["OFF_Recliner_2",11.5,6.6,3.0,3.17],["OFF_Bookcase_36x12",6.5,13.4,3.0,1.0]],"stairs":[[18.91,18.89,0.927,3.71],[19.837,18.89,0.927,3.71],[20.764,18.89,0.927,3.71],[21.691,18.89,0.927,3.71],[22.618,18.89,0.927,3.71],[23.545,18.89,0.927,3.71],[24.472,18.89,0.927,3.71],[25.399,18.89,0.927,3.71],[26.326,18.89,0.927,3.71],[27.253,18.89,0.927,3.71],[28.18,18.89,0.927,3.71],[29.107,18.89,0.927,3.71],[27.41,15.01,2.62,7.59],[26.483,15.01,0.927,3.57],[25.556,15.01,0.927,3.57]]},"upper":{"walls":[[0.0,43.705,0.379,2.612],[0.0,26.266,0.379,12.216],[0.0,13.756,0.379,8.425],[0.0,5.079,0.379,6.698],[0.0,1.582,0.379,1.179],[7.835,23.781,0.379,3.665],[8.003,32.332,0.379,2.78],[10.11,27.109,0.379,5.602],[12.384,20.116,0.295,7.666],[12.384,35.407,0.379,10.91],[12.384,31.616,0.379,1.264],[15.67,1.582,0.295,10.531],[16.259,31.153,0.337,8.467],[16.259,27.614,0.337,0.885],[16.259,22.518,0.337,2.738],[18.66,37.977,0.379,1.643],[18.66,31.616,0.379,1.137],[19.587,1.582,0.379,4.339],[19.756,42.357,0.421,3.96],[19.756,39.24,0.421,0.8],[23.42,22.518,0.379,2.78],[26.917,9.712,0.295,4.339],[29.907,13.672,0.379,25.948],[0.0,45.938,20.177,0.379],[15.754,39.24,6.655,0.379],[26.495,39.24,3.833,0.379],[7.414,34.733,0.969,0.379],[0.0,32.332,12.763,0.379],[16.259,31.616,2.78,0.379],[16.259,27.951,14.027,0.337],[0.0,27.109,4.971,0.337],[7.582,27.109,5.181,0.337],[16.259,22.518,14.069,0.337],[16.091,18.6,14.238,0.295],[6.361,14.893,0.842,0.253],[0.0,14.767,3.833,0.379],[26.917,13.672,3.37,0.379],[19.587,5.626,3.538,0.295],[0.0,1.582,3.454,0.379],[12.553,1.582,7.414,0.379]],"diagonals":[[[9.604,45.938],[12.342,43.116],[12.614,43.38],[9.876,46.202]],[[12.216,20.201],[6.487,14.894],[6.745,14.616],[12.474,19.923]],[[7.835,20.453],[6.698,19.231],[6.975,18.973],[8.112,20.195]],[[6.698,19.232],[9.099,17.42],[9.328,17.723],[6.926,19.535]],[[16.091,18.769],[12.637,15.315],[12.905,15.047],[16.359,18.501]],[[12.637,15.314],[15.838,12.113],[16.106,12.381],[12.905,15.582]],[[27.043,10.007],[22.831,5.795],[23.099,5.527],[27.311,9.739]]],"openings":[[0.0,38.482,0.379,5.223],[0.0,22.181,0.379,4.086],[0.0,11.776,0.379,1.98],[0.0,2.762,0.379,2.317],[12.384,32.88,0.295,2.527],[12.384,27.783,0.295,3.833],[16.259,28.499,0.337,2.654],[16.259,25.256,0.337,2.359],[18.66,32.753,0.379,5.223],[19.756,40.041,0.421,2.317],[22.409,39.24,4.086,0.379],[4.971,27.109,2.612,0.337],[3.833,14.893,2.527,0.253],[3.454,1.582,9.099,0.379]],"diag_openings":[],"rooms":[["Primary Bedroom 15ft2 x 15ft6",0.4,2.0,15.6,17.5],["Primary Bath 11ft x 11ft10",0.4,14.6,12.0,26.5],["Primary Closet 9ft8 x 4ft10",0.4,26.9,10.1,31.8],["Gym 11ft11 x 13ft2",0.4,32.8,12.3,45.9],["Laundry 6ft11 x 6ft4",12.8,39.7,19.7,45.9],["Bedroom 13ft3 x 10ft10",16.6,28.4,29.9,39.2],["Bath 6ft9 x 5ft0",16.6,22.9,23.9,28.4],["Bath 6ft1 x 5ft0",23.9,22.9,29.9,28.4],["Open To Below",16.0,6.0,29.9,22.0]],"builtins":[["Primary_Vanity",0.6,25.0,6.0,1.8],["Primary_Tub",8.6,21.0,2.7,5.0],["Primary_Toilet",0.6,16.5,1.6,2.4],["Primary_ClosetShelving",0.5,30.1,9.0,1.5],["Laundry_Washer",13.1,43.0,2.3,2.5],["Laundry_Dryer",15.5,43.0,2.3,2.5]],"furniture":[["PB_KingBed_80x84",4.2,2.4,6.67,7.0],["PB_Nightstand_L",2.2,2.4,1.83,1.5],["PB_Nightstand_R",11.2,2.4,1.83,1.5],["PB_Dresser_60x20",13.8,5.0,1.67,5.0],["PB_Bench_48x18",5.4,9.7,4.0,1.5],["KID_Crib_1_54x30",19.4,36.4,4.5,2.5],["KID_Crib_2_54x30",24.9,36.4,4.5,2.5],["KID_ChangingTable",19.4,28.7,3.0,1.67],["KID_Glider",26.9,29.0,2.67,2.83],["KID_Bookshelf_30x12",23.5,28.7,2.5,1.0],["GYM_Bike",0.8,43.0,4.0,2.0],["GYM_Treadmill",8.0,39.5,2.83,6.0],["GYM_WeightRack",8.5,33.0,2.0,4.0],["GYM_MatArea",2.0,36.0,6.0,4.0]],"stairs":[[18.91,18.89,0.927,3.71],[19.837,18.89,0.927,3.71],[20.764,18.89,0.927,3.71],[21.691,18.89,0.927,3.71],[22.618,18.89,0.927,3.71],[23.545,18.89,0.927,3.71],[24.472,18.89,0.927,3.71],[25.399,18.89,0.927,3.71],[26.326,18.89,0.927,3.71],[27.253,18.89,0.927,3.71],[28.18,18.89,0.927,3.71],[29.107,18.89,0.927,3.71],[27.41,15.01,2.62,7.59],[26.483,15.01,0.927,3.57],[25.556,15.01,0.927,3.57]]}},"garage":[0.0,46.32,22.0,25.0],"garage_door":[3.0,70.82,16.0,0.5]};
+
+/* ------------------------------------------------------------- constants */
+const OFFSET_BOTH = 38;                 // ft between the two sheets in "Both"
+const COLORS = ["#77A073","#5389B4","#B98BC4","#D9A33C","#C4776B","#6F8C99"];
+const LIBRARY = [
+  ["Sofa",84,38],["Loveseat",60,38],["Sectional",105,85],["Armchair",34,36],
+  ["Coffee table",48,28],["Side table",22,22],["Media console",60,18],
+  ["Dining table",72,40],["Dining chair",19,19],["Counter stool",16,16],
+  ["King bed",80,84],["Queen bed",64,86],["Twin bed",40,76],["Crib",54,30],
+  ["Nightstand",22,18],["Dresser",60,20],["Changing table",36,20],["Glider",32,34],
+  ["Desk",60,30],["Bookcase",36,12],["Toy storage",48,20],["Rug 8x10",120,96],
+];
+const layerColor = {walls:"wall",openings:"open",builtins:"fix",stairs:"stair",garage:"garage"};
+
+/* ----------------------------------------------------------------- state */
+const S = {
+  mode:"both", tool:"select", snap:true,
+  layers:{walls:1,openings:1,builtins:1,stairs:1,garage:1,rooms:1,grid:1,objlabels:1,collide:1},
+  objects:[], sel:null, newShape:"rect", newColor:COLORS[0],
+  view:{cx:16,cy:24,scale:12},
+};
+let uid = 1;
+
+const svg=document.getElementById("plan"), world=document.getElementById("world"),
+      labels=document.getElementById("labels"), stage=document.getElementById("stage");
+
+/* ------------------------------------------------------------- utilities */
+const ftin = v => {
+  const n = v<0; v=Math.abs(v);
+  let f=Math.floor(v+1e-9), i=Math.round((v-f)*12);
+  if(i===12){f++;i=0;}
+  return `${n?"-":""}${f}'-${i}"`;
+};
+const snapv = v => S.snap ? Math.round(v*4)/4 : Math.round(v*1000)/1000;
+const offsetFor = fl =>
+  S.mode==="both" ? (fl==="upper" ? OFFSET_BOTH : 0) : 0;
+const visibleFloors = () => S.mode==="both" ? ["main","upper"] : [S.mode];
+
+function viewBox(){
+  const b=stage.getBoundingClientRect();
+  const r={left:b.left,top:b.top,width:Math.max(b.width,320),height:Math.max(b.height,320)};
+  const s=(isFinite(S.view.scale)&&S.view.scale>0)?S.view.scale:12;
+  const w=r.width/s, h=r.height/s;
+  const x0=S.view.cx-w/2, y0=S.view.cy-h/2;
+  return {x0,y0,w,h,r};
+}
+function applyView(){
+  const {x0,y0,w,h}=viewBox();
+  svg.setAttribute("viewBox",`${x0} ${-(y0+h)} ${w} ${h}`);
+}
+function toWorld(px,py){
+  const {x0,y0,w,h,r}=viewBox();
+  return [x0+(px-r.left)/r.width*w, y0+(1-(py-r.top)/r.height)*h];
+}
+function toScreen(wx,wy){
+  const {x0,y0,w,h,r}=viewBox();
+  return [(wx-x0)/w*r.width, (1-(wy-y0)/h)*r.height];
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ------------------------------------------------ geometry / collisions */
+function corners(o){
+  const a=(o.rot||0)*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  const hw=(o.shape==="circle"?o.w:o.w)/2, hh=(o.shape==="circle"?o.w:o.h)/2;
+  const dx=offsetFor(o.floor);
+  return [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([u,v])=>
+    [o.x+dx+u*c-v*s, o.y+u*s+v*c]);
+}
+function overlapsWall(o){
+  const fl=PLAN.levels[o.floor]; if(!fl) return false;
+  const pts=corners(o);
+  const bb=[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),
+            Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))];
+  const dx=offsetFor(o.floor);
+  const axes=[[1,0],[0,1]];
+  const a=(o.rot||0)*Math.PI/180;
+  axes.push([Math.cos(a),Math.sin(a)],[-Math.sin(a),Math.cos(a)]);
+  for(const w of fl.walls){
+    const wx=w[0]+dx, wy=w[1], wr=[[wx,wy],[wx+w[2],wy],[wx+w[2],wy+w[3]],[wx,wy+w[3]]];
+    if(bb[0]>wx+w[2]||bb[2]<wx||bb[1]>wy+w[3]||bb[3]<wy) continue;
+    let hit=true;
+    for(const ax of axes){
+      const pa=pts.map(p=>p[0]*ax[0]+p[1]*ax[1]), pb=wr.map(p=>p[0]*ax[0]+p[1]*ax[1]);
+      if(Math.max(...pa)<Math.min(...pb)+1e-6||Math.max(...pb)<Math.min(...pa)+1e-6){
+        hit=false; break;
+      }
+    }
+    if(hit) return true;
+  }
+  return false;
+}
+function hitTest(wx,wy){
+  for(let i=S.objects.length-1;i>=0;i--){
+    const o=S.objects[i];
+    if(!visibleFloors().includes(o.floor)) continue;
+    const dx=offsetFor(o.floor);
+    const a=-(o.rot||0)*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+    const px=wx-(o.x+dx), py=wy-o.y;
+    const u=px*c-py*s, v=px*s+py*c;
+    if(o.shape==="circle"){ if(u*u+v*v<=(o.w/2)**2) return o; }
+    else if(Math.abs(u)<=o.w/2 && Math.abs(v)<=o.h/2) return o;
+  }
+  return null;
+}
+
+/* --------------------------------------------------------------- render */
+function rects(list,cls,fl,extra=""){
+  const dx=offsetFor(fl);
+  return list.map(r=>`<rect x="${r[0]+dx}" y="${r[1]}" width="${Math.max(r[2],.05)}"
+    height="${Math.max(r[3],.05)}" class="${cls}" ${extra}/>`).join("");
+}
+function render(){
+  applyView();
+  const {x0,y0,w,h}=viewBox();
+  let g="";
+
+  if(S.layers.grid){
+    g+=`<defs><pattern id="gr" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0H5M0 1H5M0 2H5M0 3H5M0 4H5M0 0V5M1 0V5M2 0V5M3 0V5M4 0V5"
+        fill="none" stroke="var(--grid)" stroke-width=".5" vector-effect="non-scaling-stroke"/>
+      <path d="M0 0H5M0 0V5" fill="none" stroke="var(--grid)" stroke-width="1.4"
+        vector-effect="non-scaling-stroke"/></pattern></defs>
+      <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="url(#gr)"/>`;
+  }
+
+  for(const fl of visibleFloors()){
+    const L=PLAN.levels[fl], dx=offsetFor(fl);
+    g+=`<rect x="${dx-4}" y="-2" width="${fl==="main"?37:35}" height="${fl==="main"?76:50}"
+        fill="var(--sheet)" opacity=".62"/>`;
+    if(S.layers.garage && fl==="main"){
+      const G=PLAN.garage, D=PLAN.garage_door;
+      g+=`<rect x="${G[0]}" y="${G[1]}" width="${G[2]}" height="${G[3]}"
+          fill="none" stroke="var(--garage)" stroke-width="1.5" stroke-dasharray="6 5"
+          vector-effect="non-scaling-stroke"/>
+          <rect x="${D[0]}" y="${D[1]}" width="${D[2]}" height="${D[3]}" fill="var(--open)"/>`;
+    }
+    if(S.layers.stairs) g+=rects(L.stairs,"",fl,'fill="var(--stair)" opacity=".55"');
+    if(S.layers.builtins) g+=L.builtins.map(b=>
+      `<rect x="${b[1]+dx}" y="${b[2]}" width="${b[3]}" height="${b[4]}"
+        fill="var(--fix)" opacity=".55" stroke="var(--fix)" stroke-width="1"
+        vector-effect="non-scaling-stroke"/>`).join("");
+    if(S.layers.walls){
+      g+=rects(L.walls,"",fl,'fill="var(--wall)"');
+      g+=L.diagonals.map(p=>`<polygon points="${p.map(q=>`${q[0]+dx},${q[1]}`).join(" ")}"
+          fill="var(--wall)"/>`).join("");
+    }
+    if(S.layers.openings){
+      g+=rects(L.openings,"",fl,'fill="var(--open)"');
+      g+=L.diag_openings.map(p=>`<polygon points="${p.map(q=>`${q[0]+dx},${q[1]}`).join(" ")}"
+          fill="var(--open)"/>`).join("");
+    }
+  }
+
+  for(const o of S.objects){
+    if(!visibleFloors().includes(o.floor)) continue;
+    const dx=offsetFor(o.floor), selected=S.sel===o.id;
+    const bad=S.layers.collide && overlapsWall(o);
+    const stroke=selected?"var(--accent)":(bad?"var(--danger)":"var(--ink-2)");
+    const sw=selected?2.5:(bad?2:1);
+    const t=`transform="translate(${o.x+dx},${o.y}) rotate(${o.rot||0})"`;
+    const body = o.shape==="circle"
+      ? `<circle cx="0" cy="0" r="${o.w/2}" fill="${o.color}" fill-opacity=".55"
+           stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"/>`
+      : `<rect x="${-o.w/2}" y="${-o.h/2}" width="${o.w}" height="${o.h}" fill="${o.color}"
+           fill-opacity=".55" stroke="${stroke}" stroke-width="${sw}"
+           vector-effect="non-scaling-stroke"/>`;
+    g+=`<g ${t} data-id="${o.id}" style="cursor:move">${body}</g>`;
+    if(selected){
+      const hr=5/S.view.scale;
+      const hx=o.shape==="circle"?o.w/2:o.w/2, hy=o.shape==="circle"?0:o.h/2;
+      g+=`<g ${t}><circle cx="${hx}" cy="${hy}" r="${hr}" fill="var(--accent)"
+            stroke="var(--sheet)" stroke-width="1.5" vector-effect="non-scaling-stroke"
+            data-handle="1" style="cursor:nwse-resize"/></g>`;
+    }
+  }
+  if(drag && drag.kind==="draw" && drag.preview) g+=drag.preview;
+  world.innerHTML=g;
+  drawLabels();
+  document.getElementById("hudZoom").textContent=Math.round(S.view.scale/12*100)+"%";
+  const bar=document.getElementById("hudScaleBar");
+  bar.style.width=(10*S.view.scale)+"px";
+  syncProps();
+}
+
+function drawLabels(){
+  let h="";
+  const add=(x,y,cls,txt,extra="")=>{
+    const [sx,sy]=toScreen(x,y);
+    const r=stage.getBoundingClientRect();
+    if(sx<-120||sy<-40||sx>r.width+120||sy>r.height+40) return;
+    h+=`<div class="lb ${cls}" style="left:${sx}px;top:${sy}px;${extra}">${esc(txt)}</div>`;
+  };
+  for(const fl of visibleFloors()){
+    const L=PLAN.levels[fl], dx=offsetFor(fl);
+    add(dx+15.5, fl==="main"?73:47.5, "sheet", fl==="main"?"Main floor":"Upper floor");
+    if(S.layers.rooms)
+      for(const r of L.rooms) add((r[1]+r[3])/2+dx,(r[2]+r[4])/2,"room",r[0]);
+  }
+  if(S.layers.objlabels)
+    for(const o of S.objects){
+      if(!visibleFloors().includes(o.floor)) continue;
+      add(o.x+offsetFor(o.floor), o.y, "obj", o.label);
+    }
+  labels.innerHTML=h;
+}
+
+/* ------------------------------------------------------------ selection */
+function selected(){ return S.objects.find(o=>o.id===S.sel)||null; }
+function syncProps(){
+  const o=selected();
+  document.getElementById("props").hidden=!o;
+  document.getElementById("noSel").hidden=!!o;
+  if(!o) return;
+  const set=(id,v)=>{const e=document.getElementById(id); if(document.activeElement!==e) e.value=v;};
+  set("pLabel",o.label); set("pW",+o.w.toFixed(2)); set("pH",+o.h.toFixed(2));
+  set("pX",+o.x.toFixed(2)); set("pY",+o.y.toFixed(2)); set("pR",o.rot||0);
+  document.getElementById("pFloor").value=o.floor;
+  const circ=o.shape==="circle";
+  document.getElementById("fH").style.display=circ?"none":"";
+  document.getElementById("fRot").style.display=circ?"none":"";
+  document.getElementById("lblW").textContent=circ?"Diameter ft":"Width ft";
+  const bad=overlapsWall(o);
+  document.getElementById("fitNote").innerHTML = bad
+    ? `<div class="warnbox bad"><span>&#9888;</span><span>Overlaps a wall.</span></div>`
+    : `<div class="warnbox"><span>&#10003;</span><span>${esc(o.label)} is
+       ${ftin(o.w)}${circ?" across":" &times; "+ftin(o.h)}, clear of walls.</span></div>`;
+  document.querySelectorAll("#swatches button").forEach(b=>
+    b.setAttribute("aria-pressed", b.dataset.c===o.color));
+}
+function select(id){ S.sel=id; render(); }
+
+/* ------------------------------------------------------- create / mutate */
+function addObject(opts){
+  const o=Object.assign({
+    id:uid++, floor:"main", shape:"rect", label:"Piece",
+    x:0, y:0, w:3, h:3, rot:0, color:S.newColor
+  },opts);
+  S.objects.push(o); S.sel=o.id; save(); render(); return o;
+}
+function floorAt(wx){
+  if(S.mode!=="both") return S.mode;
+  return wx>OFFSET_BOTH-6 ? "upper" : "main";
+}
+
+/* ------------------------------------------------------------- pointer */
+let drag=null;
+svg.addEventListener("pointerdown",e=>{
+  if(e.button!==0) return;
+  svg.setPointerCapture(e.pointerId);
+  const [wx,wy]=toWorld(e.clientX,e.clientY);
+  if(S.tool==="select"){
+    const handle=e.target.closest("[data-handle]");
+    const o=selected();
+    if(handle&&o){ drag={kind:"resize",o}; return; }
+    const hit=hitTest(wx,wy);
+    if(hit){
+      S.sel=hit.id;
+      drag={kind:"move",o:hit,gx:wx-(hit.x+offsetFor(hit.floor)),gy:wy-hit.y};
+      render(); return;
+    }
+    S.sel=null; drag={kind:"pan",sx:e.clientX,sy:e.clientY,cx:S.view.cx,cy:S.view.cy};
+    svg.classList.add("grab"); render(); return;
+  }
+  drag={kind:"draw",x0:snapv(wx),y0:snapv(wy),shape:S.tool};
+});
+svg.addEventListener("pointermove",e=>{
+  const [wx,wy]=toWorld(e.clientX,e.clientY);
+  const fl=floorAt(wx);
+  document.getElementById("hudPos").textContent=
+    `${ftin(wx-offsetFor(fl))}, ${ftin(wy)}`;
+  if(!drag) return;
+  if(drag.kind==="pan"){
+    S.view.cx=drag.cx-(e.clientX-drag.sx)/S.view.scale;
+    S.view.cy=drag.cy+(e.clientY-drag.sy)/S.view.scale;
+    render(); return;
+  }
+  if(drag.kind==="move"){
+    drag.o.x=snapv(wx-drag.gx-offsetFor(drag.o.floor));
+    drag.o.y=snapv(wy-drag.gy); render(); return;
+  }
+  if(drag.kind==="resize"){
+    const o=drag.o, dx=offsetFor(o.floor);
+    const a=-(o.rot||0)*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+    const px=wx-(o.x+dx), py=wy-o.y;
+    const u=px*c-py*s, v=px*s+py*c;
+    if(o.shape==="circle") o.w=Math.max(.5,snapv(Math.hypot(u,v)*2));
+    else { o.w=Math.max(.25,snapv(Math.abs(u)*2)); o.h=Math.max(.25,snapv(Math.abs(v)*2)); }
+    render(); return;
+  }
+  if(drag.kind==="draw"){
+    const x1=snapv(wx), y1=snapv(wy);
+    if(drag.shape==="circle"){
+      const r=Math.hypot(x1-drag.x0,y1-drag.y0);
+      drag.preview=`<circle cx="${drag.x0}" cy="${drag.y0}" r="${Math.max(r,.05)}"
+        fill="${S.newColor}" fill-opacity=".4" stroke="var(--accent)" stroke-width="2"
+        vector-effect="non-scaling-stroke"/>`;
+    } else {
+      drag.preview=`<rect x="${Math.min(drag.x0,x1)}" y="${Math.min(drag.y0,y1)}"
+        width="${Math.abs(x1-drag.x0)}" height="${Math.abs(y1-drag.y0)}"
+        fill="${S.newColor}" fill-opacity=".4" stroke="var(--accent)" stroke-width="2"
+        vector-effect="non-scaling-stroke"/>`;
+    }
+    drag.x1=x1; drag.y1=y1; render();
+  }
+});
+svg.addEventListener("pointerup",e=>{
+  svg.classList.remove("grab");
+  if(drag&&drag.kind==="draw"&&drag.x1!==undefined){
+    const {x0,y0,x1,y1,shape}=drag;
+    const fl=floorAt((x0+x1)/2), off=offsetFor(fl);
+    if(shape==="circle"){
+      const r=Math.max(Math.hypot(x1-x0,y1-y0),.5);
+      addObject({shape:"circle",floor:fl,x:x0-off,y:y0,w:r*2,h:r*2,
+        label:document.getElementById("nLabel").value.trim()||"Round piece"});
+    } else if(Math.abs(x1-x0)>.2&&Math.abs(y1-y0)>.2){
+      addObject({shape:"rect",floor:fl,x:(x0+x1)/2-off,y:(y0+y1)/2,
+        w:Math.abs(x1-x0),h:Math.abs(y1-y0),
+        label:document.getElementById("nLabel").value.trim()||"New piece"});
+    }
+    setTool("select");
+  }
+  if(drag&&(drag.kind==="move"||drag.kind==="resize")) save();
+  drag=null; render();
+});
+svg.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const [wx,wy]=toWorld(e.clientX,e.clientY);
+  const k=Math.exp(-e.deltaY*0.0016);
+  S.view.scale=Math.min(90,Math.max(3,S.view.scale*k));
+  const [nx,ny]=toWorld(e.clientX,e.clientY);
+  S.view.cx+=wx-nx; S.view.cy+=wy-ny;
+  render();
+},{passive:false});
+
+/* ------------------------------------------------------------ keyboard */
+addEventListener("keydown",e=>{
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  const o=selected(); if(!o) return;
+  const step=e.shiftKey?1:0.25; let used=true;
+  if(e.key==="Delete"||e.key==="Backspace"){
+    S.objects=S.objects.filter(x=>x.id!==o.id); S.sel=null;
+  }
+  else if(e.key==="ArrowLeft") o.x-=step; else if(e.key==="ArrowRight") o.x+=step;
+  else if(e.key==="ArrowUp") o.y+=step;   else if(e.key==="ArrowDown") o.y-=step;
+  else if(e.key==="r"||e.key==="R") o.rot=((o.rot||0)+(e.shiftKey?-15:15))%360;
+  else if((e.ctrlKey||e.metaKey)&&(e.key==="d"||e.key==="D"))
+    addObject(Object.assign({},o,{id:undefined,x:o.x+1.5,y:o.y-1.5,
+      label:o.label+" copy"}));
+  else used=false;
+  if(used){ e.preventDefault(); save(); render(); }
+});
+
+/* ----------------------------------------------------------------- UI */
+function setTool(t){
+  S.tool=t;
+  document.querySelectorAll("#tools .tool").forEach(b=>
+    b.setAttribute("aria-pressed",b.dataset.tool===t));
+  svg.classList.toggle("draw",t!=="select");
+}
+document.getElementById("tools").addEventListener("click",e=>{
+  const b=e.target.closest("[data-tool]"); if(b) setTool(b.dataset.tool);
+});
+document.getElementById("segFloor").addEventListener("click",e=>{
+  const b=e.target.closest("[data-mode]"); if(!b) return;
+  S.mode=b.dataset.mode;
+  document.querySelectorAll("#segFloor button").forEach(x=>
+    x.setAttribute("aria-pressed",x.dataset.mode===S.mode));
+  fit();
+});
+document.getElementById("segShape").addEventListener("click",e=>{
+  const b=e.target.closest("[data-shape]"); if(!b) return;
+  S.newShape=b.dataset.shape;
+  document.querySelectorAll("#segShape button").forEach(x=>
+    x.setAttribute("aria-pressed",x.dataset.shape===S.newShape));
+  const circ=S.newShape==="circle";
+  document.getElementById("nfH").style.display=circ?"none":"";
+  document.getElementById("nlW").textContent=circ?"Diameter in":"Width in";
+  setTool(circ?"circle":"rect");
+});
+document.querySelectorAll("[data-layer]").forEach(cb=>
+  cb.addEventListener("change",()=>{S.layers[cb.dataset.layer]=cb.checked?1:0; render();}));
+document.getElementById("snap").addEventListener("change",e=>S.snap=e.target.checked);
+
+const bind=(id,fn)=>document.getElementById(id).addEventListener("input",e=>{
+  const o=selected(); if(!o) return; fn(o,e.target); save(); render();
+});
+bind("pLabel",(o,t)=>o.label=t.value||"Piece");
+bind("pW",(o,t)=>{const v=parseFloat(t.value); if(v>0){o.w=v; if(o.shape==="circle") o.h=v;}});
+bind("pH",(o,t)=>{const v=parseFloat(t.value); if(v>0) o.h=v;});
+bind("pX",(o,t)=>{const v=parseFloat(t.value); if(!isNaN(v)) o.x=v;});
+bind("pY",(o,t)=>{const v=parseFloat(t.value); if(!isNaN(v)) o.y=v;});
+bind("pR",(o,t)=>{const v=parseFloat(t.value); if(!isNaN(v)) o.rot=v;});
+document.getElementById("pFloor").addEventListener("change",e=>{
+  const o=selected(); if(o){o.floor=e.target.value; save(); render();}
+});
+document.getElementById("delBtn").onclick=()=>{
+  S.objects=S.objects.filter(x=>x.id!==S.sel); S.sel=null; save(); render();
+};
+document.getElementById("dupBtn").onclick=()=>{
+  const o=selected(); if(!o) return;
+  addObject(Object.assign({},o,{id:undefined,x:o.x+1.5,y:o.y-1.5,label:o.label+" copy"}));
+};
+document.getElementById("addBtn").onclick=()=>{
+  const wIn=parseFloat(document.getElementById("nW").value)||36;
+  const hIn=parseFloat(document.getElementById("nH").value)||36;
+  const fl=S.mode==="upper"?"upper":"main";
+  addObject({shape:S.newShape, floor:fl, w:wIn/12, h:(S.newShape==="circle"?wIn:hIn)/12,
+    x:S.view.cx-offsetFor(fl), y:S.view.cy,
+    label:document.getElementById("nLabel").value.trim()||
+      (S.newShape==="circle"?"Round piece":"New piece")});
+};
+
+const swWrap=document.getElementById("swatches");
+swWrap.innerHTML=COLORS.map(c=>
+  `<button data-c="${c}" style="background:${c}" aria-pressed="false"
+    title="${c}"></button>`).join("");
+swWrap.addEventListener("click",e=>{
+  const b=e.target.closest("[data-c]"); if(!b) return;
+  S.newColor=b.dataset.c;
+  const o=selected(); if(o){o.color=b.dataset.c; save();}
+  render();
+});
+document.getElementById("lib").innerHTML=LIBRARY.map((L,i)=>
+  `<button data-i="${i}">${esc(L[0])}<i>${L[1]}&times;${L[2]}"</i></button>`).join("");
+document.getElementById("lib").addEventListener("click",e=>{
+  const b=e.target.closest("[data-i]"); if(!b) return;
+  const [nm,wI,hI]=LIBRARY[+b.dataset.i];
+  const fl=S.mode==="upper"?"upper":"main";
+  addObject({label:nm,w:wI/12,h:hI/12,x:S.view.cx-offsetFor(fl),y:S.view.cy,floor:fl});
+});
+
+/* --------------------------------------------------------- persistence */
+const KEY="home-layout-v1";
+let saveTimer=null;
+function writeStore(msg){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({objects:S.objects,uid}));
+    note(msg || ("Saved "+new Date().toLocaleTimeString([],
+      {hour:"numeric",minute:"2-digit"})));
+  }catch(err){
+    note("This browser will not store the layout — use Copy share link.");
+  }
+}
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>writeStore(),400); }
+
+// Share link: the whole layout packed into the URL, so nothing has to be
+// hosted, uploaded or emailed. Compact array form keeps it around 2 KB.
+const B64={
+  enc(s){ const b=new TextEncoder().encode(s); let x="";
+    for(let i=0;i<b.length;i++) x+=String.fromCharCode(b[i]);
+    return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); },
+  dec(s){ const r=atob(s.replace(/-/g,"+").replace(/_/g,"/"));
+    const b=new Uint8Array(r.length);
+    for(let i=0;i<r.length;i++) b[i]=r.charCodeAt(i);
+    return new TextDecoder().decode(b); }
+};
+function packLayout(){
+  return B64.enc(JSON.stringify(S.objects.map(o=>[
+    o.floor==="upper"?1:0, o.shape==="circle"?1:0,
+    +o.x.toFixed(2), +o.y.toFixed(2), +o.w.toFixed(2), +o.h.toFixed(2),
+    Math.round(o.rot||0), Math.max(0,COLORS.indexOf(o.color)), o.label])));
+}
+function unpackLayout(code){
+  const a=JSON.parse(B64.dec(code));
+  if(!Array.isArray(a)||!a.length) throw new Error("empty");
+  S.objects=a.map((r,i)=>({id:i+1, floor:r[0]?"upper":"main",
+    shape:r[1]?"circle":"rect", x:+r[2], y:+r[3], w:+r[4], h:+r[5],
+    rot:+r[6]||0, color:COLORS[r[7]]||COLORS[0],
+    label:String(r[8]||"Piece")}));
+  uid=S.objects.length+1; S.sel=null;
+}
+document.getElementById("saveBtn").onclick=()=>{ clearTimeout(saveTimer); writeStore("Saved."); };
+document.getElementById("shareBtn").onclick=async()=>{
+  const url=location.origin+location.pathname+"#p="+packLayout();
+  const box=document.getElementById("shareOut");
+  try{
+    await navigator.clipboard.writeText(url);
+    box.hidden=true; note("Link copied. Paste it into a message.");
+  }catch(err){
+    box.hidden=false; box.value=url; box.focus(); box.select();
+    note("Copy the link below and paste it into a message.");
+  }
+};
+function seed(){
+  S.objects=[]; uid=1;
+  for(const fl of ["main","upper"])
+    for(const f of PLAN.levels[fl].furniture){
+      const label=f[0].replace(/^[A-Z]{2,3}_/,"").replace(/_/g," ")
+                      .replace(/(\d+)x(\d+)/,"$1×$2");
+      addObject({floor:fl,label,x:f[1]+f[3]/2,y:f[2]+f[4]/2,w:f[3],h:f[4],
+        color:COLORS[0]});
+    }
+  S.sel=null;
+}
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return false;
+    const d=JSON.parse(raw);
+    if(!d.objects||!d.objects.length) return false;
+    S.objects=d.objects; uid=d.uid||d.objects.length+1; return true;
+  }catch(err){ return false; }
+}
+// Saving a file: inside the claude.ai viewer this must go through the
+// downloads capability (a plain link is inert there). Opened as a local file,
+// window.claude does not exist and the blob link is the right path.
+const note = t => document.getElementById("saveState").textContent = t;
+const HOSTED = typeof claude !== "undefined" && !!claude.use;
+let DL = null;
+const exportBtn = document.getElementById("exportBtn");
+(async () => {
+  if (!HOSTED) return;
+  try { DL = await claude.use("downloads"); } catch (e) { DL = null; }
+  if (!DL) { exportBtn.disabled = true; exportBtn.textContent = "Export unavailable"; }
+})();
+exportBtn.onclick = async () => {
+  const json = JSON.stringify({objects:S.objects}, null, 1);
+  if (DL) {
+    try { await DL.save({filename:"home-layout.json", data:json});
+      note("Layout exported.");
+    } catch (err) {
+      note(err && err.code === "declined" ? "Export cancelled."
+        : "Could not export the layout. Try again.");
+    }
+    return;
+  }
+  if (HOSTED) { note("Saving files is not available here."); return; }
+  const blob = new Blob([json], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "home-layout.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  note("Layout exported.");
+};
+document.getElementById("importBtn").onclick=()=>document.getElementById("fileIn").click();
+document.getElementById("fileIn").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      if(Array.isArray(d.objects)){
+        S.objects=d.objects; uid=Math.max(0,...S.objects.map(o=>o.id))+1;
+        S.sel=null; save(); render();
+      }
+    }catch(err){
+      note("That file could not be read.");
+    }
+  };
+  rd.readAsText(f); e.target.value="";
+});
+document.getElementById("resetBtn").onclick=()=>{ seed(); save(); render(); };
+document.getElementById("clearBtn").onclick=()=>{
+  S.objects=[]; S.sel=null; save(); render();
+};
+
+/* --------------------------------------------------------------- start */
+function fit(){
+  const b=stage.getBoundingClientRect();
+  const r={width:Math.max(b.width,320),height:Math.max(b.height,320)};
+  const wide=S.mode==="both";
+  const bx=[-4, wide?OFFSET_BOTH+32:34], by=[-2, S.mode==="upper"?48:74];
+  const sx=r.width/(bx[1]-bx[0]), sy=r.height/(by[1]-by[0]);
+  S.view.scale=Math.min(sx,sy)*0.94;
+  S.view.cx=(bx[0]+bx[1])/2; S.view.cy=(by[0]+by[1])/2;
+  render();
+}
+document.getElementById("zIn").onclick=()=>{S.view.scale=Math.min(90,S.view.scale*1.25);render();};
+document.getElementById("zOut").onclick=()=>{S.view.scale=Math.max(3,S.view.scale/1.25);render();};
+document.getElementById("zFit").onclick=fit;
+let didFit=false;
+new ResizeObserver(()=>{
+  const r=stage.getBoundingClientRect();
+  if(r.width>40&&r.height>40&&!didFit){ didFit=true; fit(); } else render();
+}).observe(stage);
+addEventListener("resize",render);
+
+let fromLink=false;
+if(location.hash.indexOf("#p=")===0){
+  try{ unpackLayout(location.hash.slice(3)); fromLink=true; }
+  catch(err){ fromLink=false; }
+}
+if(!fromLink && !load()) seed();
+setTool("select");
+fit();
+if(fromLink) note("Opened from a shared link. Press Save to keep it.");
+</script>
+
+</body>
+</html>
